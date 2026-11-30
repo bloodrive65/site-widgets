@@ -20,3 +20,7 @@ Shows my GitHub profile README and a live card for every public repo. It sizes i
 - **Tools I use:** the badges under "Tools I use" in the profile README.
 
 Edits pushed to this repo show up on the website automatically (GitHub Pages caches for about 10 minutes).
+
+## Projects that aren't public repos
+
+List them in `projects.json` (title, description, language, updated, status, and optional website, download or code links). A card with no links shows its status, such as "Coming soon." Public repos show up automatically and don't need to be listed.

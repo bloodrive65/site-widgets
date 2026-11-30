@@ -139,7 +139,13 @@ async function loadData() {
         };
       } catch (e) {}
     }));
-    const d = { user, repos: visible, readme, releases };
+    // Extra projects that aren't public repos (edit projects.json in the site-widgets repo)
+    let extras = [];
+    try {
+      const r = await fetch(`https://${USER}.github.io/site-widgets/projects.json?d=${new Date().toISOString().slice(0, 13)}`);
+      if (r.ok) extras = (await r.json()).projects || [];
+    } catch (e) {}
+    const d = { user, repos: visible, readme, releases, extras };
     try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
     return d;
   } catch (e) {
@@ -158,8 +164,21 @@ function langChip(lang) {
   return lang ? `<span><span class="dot" style="background:${LANG_COLORS[lang] || "#8b949e"}"></span>${esc(lang)}</span>` : "";
 }
 
-function render(root, { user, repos, readme, releases }) {
+function render(root, { user, repos, readme, releases, extras = [] }) {
   repos = repos.map(r => SITE_LINKS[r.name] ? { ...r, homepage: SITE_LINKS[r.name] } : r);
+  // Merge projects.json entries; an entry whose "repo" matches a public repo just adds info to it
+  for (const x of extras) {
+    const match = repos.find(r => r.name === x.repo);
+    if (match) { Object.assign(match, { title: x.title || match.title, homepage: x.website || match.homepage }); continue; }
+    const extra = {
+      name: x.repo || x.title, title: x.title, description: x.description, language: x.language,
+      homepage: x.website || null, html_url: x.code || null, pushed_at: x.updated || new Date().toISOString(),
+      topics: x.featured === false ? [] : ["featured"], status: x.status, extra: true
+    };
+    if (x.download) releases[extra.name] = { tag: x.version || "", url: x.download, downloads: 0, direct: true };
+    repos.push(extra);
+  }
+  repos.sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
   const isFeatured = r => r.homepage || releases[r.name] || (r.topics || []).includes("featured");
   const featured = repos.filter(isFeatured);
   const others = repos.filter(r => !isFeatured(r));
@@ -169,15 +188,16 @@ function render(root, { user, repos, readme, releases }) {
     const rel = releases[r.name];
     const playable = /\b(play|game)\b/i.test(r.description || "");
     const btns = [];
-    if (r.homepage) btns.push(`<a class="btn primary" href="${esc(r.homepage)}">${playable ? "Play now" : /bloodrive65\.com/i.test(r.homepage) ? "Open " + esc(prettyName(r.name)) : "Visit website"}</a>`);
-    if (rel) btns.push(`<a class="btn ${btns.length ? "" : "primary"}" href="https://github.com/${USER}/${esc(r.name)}/releases/latest">Download ${esc(rel.tag)}</a>`);
-    btns.push(`<a class="btn" href="${esc(r.html_url)}">View code</a>`);
+    if (r.homepage) btns.push(`<a class="btn primary" href="${esc(r.homepage)}">${playable ? "Play now" : /bloodrive65\.com/i.test(r.homepage) ? "Open " + esc((r.title || prettyName(r.name))) : "Visit website"}</a>`);
+    if (rel) btns.push(`<a class="btn ${btns.length ? "" : "primary"}" href="${rel.direct ? esc(rel.url) : `https://github.com/${USER}/${esc(r.name)}/releases/latest`}">Download${rel.tag ? " " + esc(rel.tag) : ""}</a>`);
+    if (r.html_url) btns.push(`<a class="btn" href="${esc(r.html_url)}">View code</a>`);
+    if (!btns.length) btns.push(`<span class="chip">${esc(r.status || "Coming soon")}</span>`);
     return `<div class="fcard">
-      <h3>${esc(prettyName(r.name))}</h3>
+      <h3>${esc((r.title || prettyName(r.name)))}</h3>
       <p>${esc(r.description || "No description yet.")}</p>
       <div class="stats">
         ${r.language ? `<span class="chip">${langChip(r.language)}</span>` : ""}
-        ${rel ? `<span class="chip">Version <b>${esc(rel.tag)}</b></span>` : ""}
+        ${rel && rel.tag ? `<span class="chip">Version <b>${esc(rel.tag)}</b></span>` : ""}
         ${rel && rel.downloads ? `<span class="chip"><b>${rel.downloads}</b> downloads</span>` : ""}
         <span class="chip">Updated <b>${ago(r.pushed_at)}</b></span>
       </div>
@@ -191,8 +211,8 @@ function render(root, { user, repos, readme, releases }) {
     </div>`).join("");
 
   const othersHTML = others.map(r => `
-    <a class="card" href="${esc(r.html_url)}">
-      <h4>${esc(prettyName(r.name))}</h4>
+    <a class="card" href="${esc(r.html_url || r.homepage || user.html_url)}">
+      <h4>${esc((r.title || prettyName(r.name)))}</h4>
       <p>${esc(r.description || "No description yet.")}</p>
       <div class="meta">${langChip(r.language)}<span>Updated ${ago(r.pushed_at)}</span></div>
     </a>`).join("");
