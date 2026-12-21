@@ -2,6 +2,16 @@
   "_help": "Projects that aren't public GitHub repos. Fields: title, description, language, updated (YYYY-MM-DD), status, website, download, version, code, featured (true/false). Leave links out to show a card with no buttons. Public repos show up automatically and don't need to be listed here.",
   "projects": [
     {
+      "title": "Stream Stats",
+      "description": "A stats panel for live streams and videos: bitrate, resolution, FPS, dropped frames, buffer health, latency, codecs, and live or offline status. Works on Twitch, YouTube, Kick and most video sites.",
+      "language": "JavaScript",
+      "updated": "2026-12-21",
+      "website": "https://streamstats.bloodrive65.com",
+      "download": "https://streamstats.bloodrive65.com/stream-stats.user.js",
+      "version": "1.2.4",
+      "featured": true
+    },
+    {
       "title": "Pixel Chess Masters",
       "description": "A pixel-art chess game with a full Coach course, five computer levels, two-player mode, and 18 unlockable piece sets. For the browser, phones and Windows.",
       "language": "JavaScript",
