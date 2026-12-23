@@ -5,10 +5,10 @@
       "title": "Stream Stats",
       "description": "A stats panel for live streams and videos: bitrate, resolution, FPS, dropped frames, buffer health, latency, codecs, and live or offline status. Works on Twitch, YouTube, Kick and most video sites.",
       "language": "JavaScript",
-      "updated": "2026-12-22",
+      "updated": "2026-12-23",
       "website": "https://streamstats.bloodrive65.com",
       "download": "https://streamstats.bloodrive65.com/stream-stats.user.js",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "featured": true
     },
     {
